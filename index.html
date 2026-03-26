@@ -1,0 +1,231 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1.5rem 0;max-width:720px}
+.header{margin-bottom:1.5rem}
+.header h1{font-size:20px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.header p{font-size:14px;color:var(--color-text-secondary)}
+.progress-bar-bg{background:var(--color-background-secondary);border-radius:99px;height:8px;margin:12px 0 4px;border:0.5px solid var(--color-border-tertiary)}
+.progress-bar-fill{height:100%;border-radius:99px;background:#3B82F6;transition:width 0.4s ease}
+.progress-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.section{margin-bottom:1.25rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.section-header{padding:10px 14px;background:var(--color-background-secondary);display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.section-header span.icon{font-size:15px;width:20px;text-align:center}
+.section-header span.title{font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1}
+.section-header span.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary)}
+.section-header span.chevron{font-size:12px;color:var(--color-text-tertiary);transition:transform 0.2s}
+.section-header.open span.chevron{transform:rotate(180deg)}
+.section-body{display:none;padding:4px 0}
+.section-body.open{display:block}
+.item{padding:9px 14px 9px 14px;display:flex;align-items:flex-start;gap:10px;border-top:0.5px solid var(--color-border-tertiary)}
+.item:first-child{border-top:none}
+.item input[type=checkbox]{margin-top:2px;accent-color:#3B82F6;width:15px;height:15px;cursor:pointer;flex-shrink:0}
+.item-text{flex:1}
+.item-label{font-size:13.5px;color:var(--color-text-primary);line-height:1.5;cursor:pointer}
+.item-label.done{color:var(--color-text-tertiary);text-decoration:line-through}
+.item-note{font-size:12px;color:var(--color-text-secondary);margin-top:3px;line-height:1.5}
+.item-links{margin-top:5px;display:flex;flex-wrap:wrap;gap:6px}
+.link-pill{font-size:11.5px;padding:3px 9px;border-radius:99px;border:0.5px solid var(--color-border-secondary);color:#185FA5;text-decoration:none;background:var(--color-background-primary);white-space:nowrap}
+.link-pill:hover{background:var(--color-background-secondary)}
+.code-block{font-family:var(--font-mono);font-size:11.5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 10px;margin-top:6px;line-height:1.6;white-space:pre;overflow-x:auto;color:var(--color-text-secondary)}
+.reset-btn{margin-top:1.25rem;font-size:13px;padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.reset-btn:hover{background:var(--color-background-secondary)}
+</style>
+
+<div class="wrap">
+  <div class="header">
+    <h1>CTE Foundations — Final Website PT checklist</h1>
+    <p>Check off each requirement as you complete it. All sections must be done before submitting.</p>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog" style="width:0%"></div></div>
+    <div class="progress-label" id="prog-label">0 of 18 items complete</div>
+  </div>
+
+  <div id="sections"></div>
+  <button class="reset-btn" onclick="resetAll()">Reset checklist</button>
+</div>
+
+<script>
+const SECTIONS = [
+  {
+    id:"setup",icon:"💻",title:"Project setup",
+    items:[
+      {id:"s1",label:"Project is in CodeSandbox with an HTML file and a separate linked CSS file",note:"Your HTML file should have <link rel=\"stylesheet\" href=\"styles.css\"> in the <head>."},
+      {id:"s2",label:"CSS file is properly linked — styles are showing up on the page",note:"Check: does your browser show the styles? If not, double-check the file name spelling in your link tag."},
+    ]
+  },
+  {
+    id:"pages",icon:"📄",title:"Pages & navigation",
+    items:[
+      {id:"p1",label:"Site has at least 2 HTML pages (e.g. index.html and about.html)",note:"Each page should have its own .html file in your project."},
+      {id:"p2",label:"Every page has a working navigation menu that links to all other pages",note:"Users should be able to get from any page to any other page using the nav.",
+        links:[
+          {text:"HTML nav example — W3Schools",url:"https://www.w3schools.com/html/html_links.asp"},
+          {text:"Simple CSS navbar tutorial",url:"https://www.w3schools.com/css/css_navbar.asp"},
+          {text:"Flexbox nav (CSS Tricks)",url:"https://css-tricks.com/snippets/css/a-guide-to-flexbox/"},
+        ]
+      },
+      {id:"p3",label:"Navigation looks consistent and styled the same on every page",note:"Copy your <nav> HTML to each page and make sure your CSS file is linked on all of them."},
+    ]
+  },
+  {
+    id:"content",icon:"✍️",title:"Content & topic",
+    items:[
+      {id:"c1",label:"Your chosen topic is clear from the homepage (title, intro text, or heading)",},
+      {id:"c2",label:"Content is written for your target audience (language, tone, detail level)",note:"Think about your audience: would a teen read this differently than an employer?"},
+      {id:"c3",label:"Each page has a clear heading (h1 or h2) describing what's on that page",},
+    ]
+  },
+  {
+    id:"design",icon:"🎨",title:"Color palette & typography",
+    items:[
+      {id:"d1",label:"CSS file uses your chosen color palette from your design planning doc",note:"Your Primary, Secondary, Accent, Background, and Text colors should all be applied in CSS. Tip: use CSS variables (--primary-color: #3B82F6) at the top of your CSS file!"},
+      {id:"d2",label:"Google Font(s) from your typography plan are imported and applied",note:'Add your @import line at the very top of your CSS file.',
+        links:[
+          {text:"Google Fonts",url:"https://fonts.google.com"},
+          {text:"How to use Google Fonts",url:"https://developers.google.com/fonts/docs/getting_started"},
+        ],
+        code:`/* Top of your CSS file */\n@import url('https://fonts.googleapis.com/css2?family=YOUR+FONT&display=swap');\n\nbody {\n  font-family: 'Your Font', sans-serif;\n}`
+      },
+      {id:"d3",label:"Font sizes, weights, or styles are used to create visual hierarchy (headings look different from body text)",},
+    ]
+  },
+  {
+    id:"css",icon:"🧩",title:"CSS class attribute",
+    items:[
+      {id:"css1",label:"At least one HTML element uses the class attribute",note:'Example: <p class="highlight">This text is highlighted.</p>',
+        code:`<!-- In your HTML -->\n<p class="highlight">Special text here.</p>\n<div class="card">A styled box.</div>\n\n/* In your CSS */\n.highlight {\n  background-color: yellow;\n  font-weight: bold;\n}\n\n.card {\n  border: 2px solid #3B82F6;\n  padding: 16px;\n  border-radius: 8px;\n}`
+      },
+      {id:"css2",label:"Each class you defined in HTML is also styled in your CSS file using a .className selector",note:"A class in HTML with no matching CSS rule does nothing — make sure they match!"},
+      {id:"css3",label:"Classes are used for reusable styles (not just one-off elements)",note:"Good use of classes: apply the same class to all your section headings, or all your buttons, so they look consistent."},
+    ]
+  },
+  {
+    id:"images",icon:"🖼️",title:"Images",
+    items:[
+      {id:"i1",label:"Site includes at least 4 images total across all pages",},
+      {id:"i2",label:"All images are properly sourced (your own, CC licensed, or from approved sources per your planning doc)",},
+      {id:"i3",label:"Images have descriptive alt text for accessibility",note:'Example: <img src="sneaker.jpg" alt="White Nike Air Force 1 sneaker on a gray background">',
+        links:[
+          {text:"Alt text best practices — WebAIM",url:"https://webaim.org/techniques/alttext/"},
+        ]
+      },
+      {id:"i4",label:"Images are sized and styled in CSS so they don't look stretched or too large",note:'Add to your CSS: img { max-width: 100%; height: auto; }'},
+    ]
+  },
+  {
+    id:"final",icon:"✅",title:"Final checks",
+    items:[
+      {id:"f1",label:"All links work — no broken navigation links or missing pages",},
+      {id:"f2",label:"Site looks reasonable on a standard laptop/desktop screen",
+        links:[
+          {text:"Intro to HTML — MDN",url:"https://developer.mozilla.org/en-US/docs/Learn/HTML/Introduction_to_HTML"},
+          {text:"CSS basics — MDN",url:"https://developer.mozilla.org/en-US/docs/Learn/CSS/First_steps"},
+          {text:"HTML & CSS full course (freeCodeCamp)",url:"https://www.freecodecamp.org/learn/2022/responsive-web-design/"},
+        ]
+      },
+    ]
+  },
+];
+
+const TOTAL = SECTIONS.reduce((a,s)=>a+s.items.length,0);
+const STATE = {};
+
+function load(){
+  SECTIONS.forEach(s=>s.items.forEach(it=>{
+    const v = localStorage.getItem('ptck_'+it.id);
+    STATE[it.id] = v==='1';
+  }));
+}
+
+function save(id,val){
+  STATE[id]=val;
+  try{localStorage.setItem('ptck_'+id,val?'1':'0');}catch(e){}
+}
+
+function updateProgress(){
+  const done = Object.values(STATE).filter(Boolean).length;
+  const pct = Math.round(done/TOTAL*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=done+' of '+TOTAL+' items complete';
+  SECTIONS.forEach(s=>{
+    const sdone=s.items.filter(it=>STATE[it.id]).length;
+    const badge=document.getElementById('badge_'+s.id);
+    if(badge)badge.textContent=sdone+'/'+s.items.length;
+  });
+}
+
+function resetAll(){
+  if(!confirm('Reset all checkboxes?'))return;
+  SECTIONS.forEach(s=>s.items.forEach(it=>{
+    STATE[it.id]=false;
+    try{localStorage.removeItem('ptck_'+it.id);}catch(e){}
+    const cb=document.getElementById('cb_'+it.id);
+    if(cb)cb.checked=false;
+    const lbl=document.getElementById('lbl_'+it.id);
+    if(lbl)lbl.classList.remove('done');
+  }));
+  updateProgress();
+}
+
+function render(){
+  load();
+  const container=document.getElementById('sections');
+  container.innerHTML='';
+  SECTIONS.forEach((s,si)=>{
+    const sec=document.createElement('div');
+    sec.className='section';
+
+    const hdr=document.createElement('div');
+    hdr.className='section-header open';
+    hdr.id='hdr_'+s.id;
+    const sdone=s.items.filter(it=>STATE[it.id]).length;
+    hdr.innerHTML=`<span class="icon">${s.icon}</span><span class="title">${s.title}</span><span class="badge" id="badge_${s.id}">${sdone}/${s.items.length}</span><span class="chevron">▼</span>`;
+    hdr.onclick=()=>{
+      const body=document.getElementById('body_'+s.id);
+      const isOpen=body.classList.contains('open');
+      body.classList.toggle('open',!isOpen);
+      hdr.classList.toggle('open',!isOpen);
+    };
+
+    const body=document.createElement('div');
+    body.className='section-body open';
+    body.id='body_'+s.id;
+
+    s.items.forEach(it=>{
+      const div=document.createElement('div');
+      div.className='item';
+      const cb=document.createElement('input');
+      cb.type='checkbox';cb.id='cb_'+it.id;cb.checked=STATE[it.id];
+      cb.onchange=()=>{
+        save(it.id,cb.checked);
+        lbl.classList.toggle('done',cb.checked);
+        updateProgress();
+      };
+      const textDiv=document.createElement('div');
+      textDiv.className='item-text';
+      const lbl=document.createElement('label');
+      lbl.className='item-label'+(STATE[it.id]?' done':'');
+      lbl.id='lbl_'+it.id;lbl.htmlFor='cb_'+it.id;lbl.textContent=it.label;
+      textDiv.appendChild(lbl);
+      if(it.note){const n=document.createElement('div');n.className='item-note';n.textContent=it.note;textDiv.appendChild(n);}
+      if(it.code){const c=document.createElement('div');c.className='code-block';c.textContent=it.code;textDiv.appendChild(c);}
+      if(it.links&&it.links.length){
+        const ld=document.createElement('div');ld.className='item-links';
+        it.links.forEach(lk=>{
+          const a=document.createElement('a');a.className='link-pill';a.href=lk.url;a.target='_blank';a.textContent='🔗 '+lk.text;
+          ld.appendChild(a);
+        });
+        textDiv.appendChild(ld);
+      }
+      div.appendChild(cb);div.appendChild(textDiv);
+      body.appendChild(div);
+    });
+    sec.appendChild(hdr);sec.appendChild(body);
+    container.appendChild(sec);
+  });
+  updateProgress();
+}
+
+render();
+</script>
